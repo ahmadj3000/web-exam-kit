@@ -9,7 +9,7 @@ const express = require('express')
 const mysql = require('mysql2/promise')
 const app = express()
 
-const DB = { host: 'localhost', user: 'root', password: '' } // CHANGE: your MySQL user/password
+const DB = { host: 'localhost', user: 'root', password: '01800801' } // CHANGE: your MySQL user/password
 const DB_NAME = 'examdb'                                     // CHANGE
 const CATEGORIES = ['Books', 'Electronics', 'Clothing', 'Other']
 

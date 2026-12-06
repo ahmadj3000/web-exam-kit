@@ -1,0 +1,44 @@
+<%- include('partials/header') %>
+<!-- ONE form for both create and edit: `item` is {} for new, the document for edit, req.body after an error -->
+
+<h1><%= heading %></h1>
+
+<% if (errors.length) { %>
+  <ul class="errors">
+    <% errors.forEach(e => { %><li><%= e %></li><% }) %>
+  </ul>
+<% } %>
+
+<form method="POST" action="<%= action %>">
+  <label>Title
+    <input name="title" value="<%= item.title || '' %>">
+  </label>
+
+  <label>Category
+    <select name="category">
+      <option value="">-- choose --</option>
+      <% categories.forEach(c => { %>
+        <option value="<%= c %>" <%= item.category === c ? 'selected' : '' %>><%= c %></option>
+      <% }) %>
+    </select>
+  </label>
+
+  <label>Author
+    <input name="author" value="<%= item.author || '' %>">
+  </label>
+
+  <label>Pages
+    <input name="pages" value="<%= item.pages || '' %>">
+  </label>
+
+  <!-- more field types:
+    radio:    <input type="radio" name="type" value="Lost" <%%= item.type === 'Lost' ? 'checked' : '' %%>>
+    checkbox: <input type="checkbox" name="urgent" <%%= item.urgent ? 'checked' : '' %%>>   (unchecked = field missing from req.body)
+    date:     <input type="date" name="date" value="<%%= item.date ? new Date(item.date).toISOString().slice(0,10) : '' %%>">
+  -->
+
+  <button>Save</button>
+  <a href="/">Cancel</a>
+</form>
+
+<%- include('partials/footer') %>
