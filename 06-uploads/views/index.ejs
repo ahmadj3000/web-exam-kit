@@ -1,0 +1,32 @@
+<%- include('partials/header') %>
+
+<h1>Posts (one photo each)</h1>
+<p><a class="button" href="/posts/new">+ New post</a></p>
+<p><%= posts.length %> post(s), <%= posts.filter(p => p.claimed).length %> claimed</p>
+
+<div class="grid">
+  <% posts.forEach(p => { %>
+    <a class="card <%= p.claimed ? 'faded' : '' %>" href="/posts/<%= p._id %>">
+      <img src="/uploads/<%= p.photo %>" alt="<%= p.title %>">
+      <span class="badge"><%= p.type %></span>
+      <% if (p.claimed) { %><span class="badge gray">Claimed</span><% } %>
+      <h3><%= p.title %></h3>
+    </a>
+  <% }) %>
+</div>
+
+<h1>Albums (many photos)</h1>
+<p><a class="button" href="/albums/new">+ New album</a></p>
+
+<div class="grid">
+  <% albums.forEach(a => { %>
+    <% const totalMB = a.photos.reduce((sum, p) => sum + p.size, 0) / (1024 * 1024) %>
+    <a class="card" href="/albums/<%= a._id %>">
+      <% if (a.photos.length) { %><img src="/uploads/<%= a.photos[0].filename %>" alt="cover"><% } %>
+      <h3><%= a.name %></h3>
+      <p><%= a.photos.length %> photo(s) · <%= totalMB.toFixed(1) %> MB</p>
+    </a>
+  <% }) %>
+</div>
+
+<%- include('partials/footer') %>

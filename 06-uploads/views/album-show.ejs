@@ -1,0 +1,51 @@
+<%- include('partials/header') %>
+
+<% const totalMB = album.photos.reduce((s, p) => s + p.size, 0) / (1024 * 1024) %>
+<h1><%= album.name %></h1>
+<% if (album.description) { %><p><%= album.description %></p><% } %>
+<p><%= album.photos.length %> of <%= maxPerAlbum %> photos · <%= totalMB.toFixed(1) %> MB</p>
+
+<% if (errors.length) { %>
+  <ul class="errors"><% errors.forEach(e => { %><li><%= e %></li><% }) %></ul>
+<% } %>
+<p id="msg" class="errors" style="display:none"></p>
+
+<div class="grid">
+  <% album.photos.forEach(p => { %>
+    <div class="card">
+      <a href="/uploads/<%= p.filename %>" target="_blank"><img src="/uploads/<%= p.filename %>" alt="<%= p.originalname %>"></a>
+      <p><%= p.originalname %><br><small><%= Math.round(p.size / 1024) %> KB</small></p>
+      <button class="danger remove" data-filename="<%= p.filename %>">Remove</button>
+    </div>
+  <% }) %>
+</div>
+
+<h2>Add photos</h2>
+<form method="POST" action="/albums/<%= album._id %>/photos" enctype="multipart/form-data">
+  <input type="file" name="photos" multiple accept="image/jpeg,image/png">
+  <button>Upload</button>
+</form>
+
+<form method="POST" action="/albums/<%= album._id %>/delete" onsubmit="return confirm('Delete the whole album?')" style="margin-top:20px">
+  <button class="danger">Delete album</button>
+</form>
+
+<script>
+  // remove one photo with fetch + DELETE, server answers JSON
+  document.querySelectorAll('.remove').forEach(btn => {
+    btn.onclick = async () => {
+      const url = '/albums/<%= album._id %>/photos/' + encodeURIComponent(btn.dataset.filename)
+      const res = await fetch(url, { method: 'DELETE' })
+      const data = await res.json()
+      if (!res.ok) {
+        const msg = document.getElementById('msg')
+        msg.textContent = data.error === 'No such photo' ? 'No photo was deleted!' : data.error
+        msg.style.display = 'block'
+      } else {
+        location.reload()
+      }
+    }
+  })
+</script>
+
+<%- include('partials/footer') %>

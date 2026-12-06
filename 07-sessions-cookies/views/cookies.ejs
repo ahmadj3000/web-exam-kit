@@ -1,0 +1,13 @@
+<%- include('partials/header') %>
+
+<div class="<%= theme === 'dark' ? 'dark' : '' %>" style="padding:16px;border-radius:8px">
+  <h1>Cookies</h1>
+  <p>You visited this page <b><%= visits %></b> time(s) (stored in a cookie, so it survives a server restart).</p>
+  <p>Theme: <b><%= theme %></b> — switch to
+    <a href="/cookies?theme=light">light</a> / <a href="/cookies?theme=dark">dark</a></p>
+  <p><a href="/cookies/clear">Clear my cookies</a></p>
+  <h3>All cookies the browser sent:</h3>
+  <pre><%= JSON.stringify(all, null, 2) %></pre>
+</div>
+
+<%- include('partials/footer') %>

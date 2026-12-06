@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AJAX CRUD (fetch)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Items <small>(fetch)</small></h1>
+  <p><a href="/jquery.html">jQuery version</a> · <a href="/external.html">External API (Lab 6 style)</a></p>
+
+  <form id="addForm">
+    <input id="title" placeholder="Title" autocomplete="off">
+    <select id="category"></select>
+    <button>Add</button>
+  </form>
+  <div id="error" class="error"></div>
+
+  <div class="toolbar">
+    <input id="search" placeholder="Search...">
+    <select id="filterCat"><option value="">All categories</option></select>
+    <select id="filterStatus">
+      <option value="all">All</option>
+      <option value="done">Done</option>
+      <option value="todo">Not done</option>
+    </select>
+    <button id="sortBtn" type="button">Oldest first</button>
+    <button id="refreshBtn" type="button">Refresh</button>
+  </div>
+
+  <div class="bar"><div id="barFill"></div></div>
+  <p id="count"></p>
+  <ul id="list"></ul>
+
+  <script src="app.js"></script>
+</body>
+</html>

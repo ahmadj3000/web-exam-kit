@@ -1,0 +1,26 @@
+<%- include('partials/header') %>
+
+<h1>Global chat</h1>
+
+<div id="chat" class="chat">
+  <% if (messages.length === 0) { %>
+    <p id="empty" class="muted">No messages yet. Say hi!</p>
+  <% } %>
+  <%# first load is rendered by the server; new messages are added by chat.js %>
+  <% messages.forEach(m => { %>
+    <div class="msg <%= m.sender === username ? 'mine' : 'theirs' %>" data-time="<%= m.createdAt.toISOString() %>">
+      <div class="sender"><%= m.sender %></div>
+      <div class="text"><%= m.text %></div>
+      <div class="time"><%= m.createdAt.toLocaleTimeString() %></div>
+    </div>
+  <% }) %>
+</div>
+
+<p id="error" class="errors" style="display:none"></p>
+<form id="sendForm" method="POST" action="/api/messages">
+  <input id="text" name="text" maxlength="500" placeholder="Type a message" autocomplete="off">
+  <button>Send</button>
+</form>
+
+<script src="/chat.js"></script>
+<%- include('partials/footer') %>

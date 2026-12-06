@@ -1,0 +1,21 @@
+<%- include('partials/header') %>
+
+<h1>New album</h1>
+
+<% if (errors.length) { %>
+  <ul class="errors"><% errors.forEach(e => { %><li><%= e %></li><% }) %></ul>
+<% } %>
+
+<form method="POST" action="/albums" enctype="multipart/form-data">
+  <label>Name <input name="name" value="<%= album.name || '' %>"></label>
+  <label>Description (optional)
+    <textarea name="description" rows="3"><%= album.description || '' %></textarea>
+  </label>
+  <!-- name="photos" must match upload.array('photos', 6); `multiple` lets the user pick several -->
+  <label>Photos (1 to 6, JPG or PNG, max 3 MB each)
+    <input type="file" name="photos" multiple accept="image/jpeg,image/png">
+  </label>
+  <p><button>Create album</button> <a href="/posts">Cancel</a></p>
+</form>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Plain Node</title></head>
+<body>
+  <h1>Books by course</h1>
+  <div id="courses"></div>
+  <ul id="books"></ul>
+  <script>
+    fetch('/api/courses').then(r => r.json()).then(data => {
+      data.courses.forEach(c => {
+        const b = document.createElement('button')
+        b.textContent = c
+        b.onclick = () => fetch('/api/books?course=' + encodeURIComponent(c)).then(r => r.json()).then(d => {
+          const ul = document.getElementById('books')
+          ul.innerHTML = ''
+          d.books.forEach(book => {
+            const li = document.createElement('li')
+            li.textContent = `${book.title} — ${book.author} — $${book.price} (${book.condition})`
+            ul.appendChild(li)
+          })
+        })
+        document.getElementById('courses').appendChild(b)
+      })
+    })
+  </script>
+</body>
+</html>

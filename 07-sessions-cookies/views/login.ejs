@@ -1,0 +1,13 @@
+<%- include('partials/header') %>
+
+<h1>Log in</h1>
+<% if (error) { %><p class="errors"><%= error %></p><% } %>
+
+<form method="POST" action="/login">
+  <label>Username (2 to 30 characters)
+    <input name="username" value="<%= value %>" autofocus>
+  </label>
+  <button>Log in</button>
+</form>
+
+<%- include('partials/footer') %>

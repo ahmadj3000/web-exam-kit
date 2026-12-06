@@ -1,0 +1,32 @@
+<%- include('partials/header') %>
+
+<h1><%= heading %></h1>
+
+<% if (errors.length) { %>
+  <ul class="errors"><% errors.forEach(e => { %><li><%= e %></li><% }) %></ul>
+<% } %>
+
+<!-- enctype="multipart/form-data" is REQUIRED for file uploads -->
+<form method="POST" action="<%= action %>" enctype="multipart/form-data">
+  <label>Title <input name="title" value="<%= post.title || '' %>"></label>
+
+  <p>Type:
+    <label class="inline"><input type="radio" name="type" value="Lost" <%= post.type === 'Lost' ? 'checked' : '' %>> Lost</label>
+    <label class="inline"><input type="radio" name="type" value="Found" <%= post.type === 'Found' ? 'checked' : '' %>> Found</label>
+  </p>
+
+  <label>AUB e-mail <input name="email" value="<%= post.email || '' %>" placeholder="abc12@mail.aub.edu"></label>
+
+  <% if (post.photo) { %>
+    <p>Current photo (leave the file empty to keep it):<br>
+      <img src="/uploads/<%= post.photo %>" width="160"></p>
+  <% } %>
+  <label>Photo (JPG or PNG, max 2 MB)
+    <input type="file" name="photo" accept="image/jpeg,image/png">
+  </label>
+  <small>Note: a browser never keeps a chosen file after the page reloads; the user must pick it again.</small>
+
+  <p><button>Save</button> <a href="/posts">Cancel</a></p>
+</form>
+
+<%- include('partials/footer') %>

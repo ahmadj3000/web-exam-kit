@@ -1,0 +1,44 @@
+<%- include('partials/header') %>
+<!-- EJS:  <%% code %%> runs JS  |  <%%= value %%> prints ESCAPED (safe)  |  <%%- html %%> prints RAW (only for include) -->
+
+<h1>Items</h1>
+
+<!-- filter links: build the query string -->
+<p>
+  <a href="/" class="<%= category === '' ? 'active' : '' %>">All</a>
+  <% categories.forEach(c => { %>
+    · <a href="/?category=<%= encodeURIComponent(c) %>" class="<%= category === c ? 'active' : '' %>"><%= c %></a>
+  <% }) %>
+</p>
+<p>
+  <a href="/?status=done">Done</a> · <a href="/?status=todo">Not done</a>
+</p>
+
+<!-- search form: GET keeps the text in the URL, value= keeps it in the box -->
+<form method="GET" action="/">
+  <input name="q" value="<%= q %>" placeholder="Search description">
+  <button>Search</button>
+</form>
+
+<p>
+  <%= items.length %> item(s), <%= doneCount %> done
+  <% if (q) { %> whose description contains "<%= q %>"<% } %>
+</p>
+
+<% if (items.length === 0) { %>
+  <p>No items found.</p>
+<% } %>
+
+<div class="grid">
+  <% items.forEach(item => { %>
+    <a class="card <%= item.done ? 'faded' : '' %>" href="/items/<%= item.id %>">
+      <span class="badge"><%= item.category %></span>
+      <% if (item.done) { %><span class="badge gray">Done</span><% } %>
+      <h3><%= item.title %></h3>
+      <p>$<%= Number(item.price).toFixed(2) %></p>
+      <small><%= new Date(item.created_at).toLocaleDateString() %></small>
+    </a>
+  <% }) %>
+</div>
+
+<%- include('partials/footer') %>

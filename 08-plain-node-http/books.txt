@@ -1,0 +1,4 @@
+Introduction to Algorithms|Cormen|CMPS 211|45|Good
+Web Programming|Sebesta|CMPS 278|30|Like New
+JavaScript: The Good Parts|Crockford|CMPS 278|18.5|Fair
+Database System Concepts|Silberschatz|CMPS 277|40|New

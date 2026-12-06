@@ -1,0 +1,37 @@
+<%- include('partials/header') %>
+
+<h1><%= item.title %></h1>
+<p><span class="badge"><%= item.category %></span>
+  <% if (item.done) { %><span class="badge gray">Done</span><% } %></p>
+
+<table>
+  <tr><th>Price</th><td>$<%= Number(item.price).toFixed(2) %></td></tr>
+  <tr><th>Description</th><td><%= item.description || '—' %></td></tr>
+  <tr><th>Created</th><td><%= new Date(item.created_at).toLocaleString() %></td></tr>
+</table>
+
+<div class="actions">
+  <a class="button" href="/items/<%= item.id %>/edit">Edit</a>
+
+  <!-- changes data -> POST form, not a link -->
+  <form method="POST" action="/items/<%= item.id %>/toggle">
+    <button><%= item.done ? 'Mark as not done' : 'Mark as done' %></button>
+  </form>
+
+  <form method="POST" action="/items/<%= item.id %>/delete" onsubmit="return confirm('Delete this item?')">
+    <button class="danger">Delete</button>
+  </form>
+</div>
+
+<h2>Recent activity</h2>
+<% if (activity.length === 0) { %>
+  <p>No activity yet.</p>
+<% } else { %>
+  <ul>
+    <% activity.forEach(a => { %>
+      <li><%= a.action %> — <%= new Date(a.created_at).toLocaleString() %></li>
+    <% }) %>
+  </ul>
+<% } %>
+
+<%- include('partials/footer') %>

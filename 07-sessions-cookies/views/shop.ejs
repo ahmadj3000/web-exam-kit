@@ -1,0 +1,23 @@
+<%- include('partials/header') %>
+
+<h1>Shop</h1>
+<p>Items in cart: <%= count %> · <a href="/cart">View cart</a></p>
+
+<table>
+  <tr><th>Product</th><th>Price</th><th></th></tr>
+  <% products.forEach(p => { %>
+    <tr>
+      <td><%= p.name %></td>
+      <td>$<%= p.price.toFixed(2) %></td>
+      <td>
+        <form method="POST" action="/cart/add" class="inline">
+          <input type="hidden" name="productId" value="<%= p.id %>">
+          <input type="number" name="qty" value="1" min="1" style="width:60px">
+          <button>Add to cart</button>
+        </form>
+      </td>
+    </tr>
+  <% }) %>
+</table>
+
+<%- include('partials/footer') %>

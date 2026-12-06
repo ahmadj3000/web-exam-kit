@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>External API (Lab 6 style)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Todos from an external API</h1>
+  <p><a href="/">back</a></p>
+
+  <div class="toolbar">
+    <input id="search" placeholder="Search...">
+    <select id="status">
+      <option value="all">All</option>
+      <option value="done">Completed</option>
+      <option value="todo">Pending</option>
+    </select>
+    <button id="sortBtn">Oldest first</button>
+    <button id="fetchBtn">Fetch tasks</button>
+  </div>
+
+  <div class="bar"><div id="barFill"></div></div>
+  <p id="stats"></p>
+  <p id="error" class="error"></p>
+  <div id="grid" class="grid"></div>
+
+  <hr>
+  <h2>Random recipe</h2>
+  <label><input type="checkbox" id="topRated"> 4.5★ and up only</label>
+  <button id="surprise">Surprise me</button>
+  <div id="recipe"></div>
+
+  <script src="external.js"></script>
+</body>
+</html>

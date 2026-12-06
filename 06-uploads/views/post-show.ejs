@@ -1,0 +1,23 @@
+<%- include('partials/header') %>
+
+<h1><%= post.title %></h1>
+<p><span class="badge"><%= post.type %></span>
+  <% if (post.claimed) { %><span class="badge gray">Claimed</span><% } %></p>
+<img src="/uploads/<%= post.photo %>" alt="<%= post.title %>" style="max-width:400px">
+
+<table>
+  <tr><th>E-mail</th><td><%= post.email %></td></tr>
+  <tr><th>Posted</th><td><%= post.createdAt.toLocaleString() %></td></tr>
+</table>
+
+<div class="actions">
+  <a class="button" href="/posts/<%= post._id %>/edit">Edit</a>
+  <form method="POST" action="/posts/<%= post._id %>/claim">
+    <button><%= post.claimed ? 'Mark as not claimed' : 'Mark as claimed' %></button>
+  </form>
+  <form method="POST" action="/posts/<%= post._id %>/delete" onsubmit="return confirm('Delete this post?')">
+    <button class="danger">Delete</button>
+  </form>
+</div>
+
+<%- include('partials/footer') %>

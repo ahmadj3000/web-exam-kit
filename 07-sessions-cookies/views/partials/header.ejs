@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sessions & cookies</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body data-me="<%= username || '' %>">
+  <nav>
+    <a href="/chat">Chat</a> · <a href="/shop">Shop</a> · <a href="/cart">Cart</a> · <a href="/cookies">Cookies</a>
+    <span class="right">
+      <% if (username) { %>
+        Logged in as <b><%= username %></b>
+        <form method="POST" action="/logout" class="inline"><button>Log out</button></form>
+      <% } else { %>
+        <a href="/login">Log in</a>
+      <% } %>
+    </span>
+  </nav>
+  <main>
