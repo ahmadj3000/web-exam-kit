@@ -4,23 +4,27 @@
 // Part B  /albums  : MANY photos         -> upload.array('photos', 6) ($push $each, $pull, fetch DELETE)
 // Run: npm install  ->  node server.js  ->  http://localhost:3000
 const express = require('express')
-const mongoose = require('mongoose')
-const multer = require('multer')
-const fs = require('fs')
-const path = require('path')
+const mongoose = require('mongoose')   // MongoDB only (this template's database) - NOT part of the upload feature
 const app = express()
 
 const MONGO_URI = 'mongodb://127.0.0.1:27017/examdb_uploads' // CHANGE
-const UPLOADS = path.join(__dirname, 'uploads')
-fs.mkdirSync(UPLOADS, { recursive: true })          // make sure the folder exists
 
 app.set('view engine', 'ejs')
 app.use(express.urlencoded({ extended: true }))
 app.use(express.json())
 app.use(express.static('public'))
-app.use('/uploads', express.static(UPLOADS))         // <img src="/uploads/<filename>">
 
-// ================= MULTER SETUP =================
+// ##### [BORROW: UPLOAD] START ##########################################################
+// Copy this WHOLE block when a question needs ANY file upload (one or many files).
+// Paste it in YOUR server.js right after your app.use(...) lines.  Then: npm install multer
+const multer = require('multer')
+const fs = require('fs')
+const path = require('path')
+
+const UPLOADS = path.join(__dirname, 'uploads')
+fs.mkdirSync(UPLOADS, { recursive: true })          // make sure the folder exists
+app.use('/uploads', express.static(UPLOADS))         // lets <img src="/uploads/<filename>"> load the file
+
 const storage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, UPLOADS),
   filename: (req, file, cb) => {
@@ -31,21 +35,26 @@ const storage = multer.diskStorage({
 })
 const upload = multer({ storage }) // no size limit here: we check sizes ourselves so we can list nice errors
 
-const ALLOWED = ['image/jpeg', 'image/png']
+const ALLOWED = ['image/jpeg', 'image/png']        // CHANGE: allowed types (e.g. add 'application/pdf')
 const MB = 1024 * 1024
 
-// returns an error message for a bad file, or null if it's fine
+// returns an error message for a bad file, or null if it's fine.   use: checkFile(req.file, 2)
 function checkFile(file, maxMB) {
   if (!ALLOWED.includes(file.mimetype)) return `${file.originalname} is not a JPG or PNG image.`
   if (file.size > maxMB * MB) return `${file.originalname} is larger than ${maxMB} MB.`
   return null
 }
 
+// deletes a file from uploads/ (ignores "already gone").   use: deleteFile(req.file.filename)
 function deleteFile(filename) {
-  if (filename) fs.unlink(path.join(UPLOADS, filename), () => {}) // ignore "already gone"
+  if (filename) fs.unlink(path.join(UPLOADS, filename), () => {})
 }
+// ##### [BORROW: UPLOAD] END ############################################################
 
-// wraps a multer middleware so its errors become req.uploadError instead of crashing
+// ##### [BORROW: UPLOAD-ERRORS] START (OPTIONAL) ########################################
+// Turns multer's own errors (e.g. too many files) into req.uploadError instead of a crash.
+// If you copy it: use handleUpload(upload.single('x')) on routes.  If not: use upload.single('x') directly
+// and delete the `if (req.uploadError) ...` lines from the routes you borrow.
 function handleUpload(multerMiddleware) {
   return (req, res, next) => {
     multerMiddleware(req, res, err => {
@@ -62,6 +71,7 @@ function handleUpload(multerMiddleware) {
     })
   }
 }
+// ##### [BORROW: UPLOAD-ERRORS] END ######################################################
 
 // ================= MODELS =================
 const TYPES = ['Lost', 'Found']
@@ -107,16 +117,26 @@ function validatePost(body, file, photoRequired) {
   return { errors, data: { title, type: body.type, email: body.email } }
 }
 
+// ---------- READ ALL (list) ----------
 app.get('/posts', async (req, res) => {
   const posts = await Post.find().sort({ createdAt: -1 })
   const albums = await Album.find().sort({ createdAt: -1 })
   res.render('index', { posts, albums })
 })
 
+// ---------- CREATE: show empty form ----------
 app.get('/posts/new', (req, res) => {
   res.render('post-form', { post: {}, errors: [], action: '/posts', heading: 'New post' })
 })
 
+// ##### [BORROW: UPLOAD-ONE create] ######################################################
+// Merge into YOUR create route (don't copy the route itself):
+//   1. add upload.single('photo') before async   (name = the <input type="file" name="...">)
+//   2. after your validate(): if (!req.file) errors.push('A photo is required.')
+//                             else { const e = checkFile(req.file, 2); if (e) errors.push(e) }
+//   3. in the `if (errors.length)` block, FIRST line: if (req.file) deleteFile(req.file.filename)
+//   4. save req.file.filename in your INSERT / create (the column that holds the file name)
+// ---------- CREATE: save new post + photo ----------
 app.post('/posts', handleUpload(upload.single('photo')), async (req, res) => {
   const { errors, data } = validatePost(req.body, req.file, true)
   if (req.uploadError) errors.push(req.uploadError)
@@ -128,19 +148,30 @@ app.post('/posts', handleUpload(upload.single('photo')), async (req, res) => {
   res.redirect('/posts/' + post._id)
 })
 
+// ---------- READ ONE (details) ----------
 app.get('/posts/:id', async (req, res) => {
   const post = await findById(Post, req.params.id)
   if (!post) return res.status(404).render('404')
   res.render('post-show', { post })
 })
 
+// ---------- EDIT: show pre-filled form ----------
 app.get('/posts/:id/edit', async (req, res) => {
   const post = await findById(Post, req.params.id)
   if (!post) return res.status(404).render('404')
   res.render('post-form', { post, errors: [], action: `/posts/${post._id}/edit`, heading: 'Edit post' })
 })
 
+// ##### [BORROW: UPLOAD-ONE edit] ########################################################
+// ---------- EDIT: save changes (+ maybe new photo) ----------
 // photo optional on edit: no new photo -> keep old one; new photo -> delete old file
+// Merge into YOUR edit route:
+//   1. add upload.single('photo') before async  (the shared form is multipart now, so edit NEEDS it)
+//   2. not found -> if (req.file) deleteFile(req.file.filename) before the 404
+//   3. if (req.file) { const e = checkFile(req.file, 2); if (e) errors.push(e) }   (no "required" here)
+//   4. errors -> if (req.file) deleteFile(req.file.filename) before re-rendering
+//   5. let cover = item.cover; if (req.file) { deleteFile(item.cover); cover = req.file.filename }
+//      then put `cover` in your UPDATE
 app.post('/posts/:id/edit', handleUpload(upload.single('photo')), async (req, res) => {
   const post = await findById(Post, req.params.id)
   if (!post) { if (req.file) deleteFile(req.file.filename); return res.status(404).render('404') }
@@ -159,6 +190,7 @@ app.post('/posts/:id/edit', handleUpload(upload.single('photo')), async (req, re
   res.redirect('/posts/' + post._id)
 })
 
+// ---------- UPDATE one field (toggle claimed) ----------
 app.post('/posts/:id/claim', async (req, res) => {
   const post = await findById(Post, req.params.id)
   if (!post) return res.status(404).render('404')
@@ -167,11 +199,12 @@ app.post('/posts/:id/claim', async (req, res) => {
   res.redirect('/posts/' + post._id)
 })
 
+// ---------- DELETE post + its photo file ----------
 app.post('/posts/:id/delete', async (req, res) => {
   const post = await findById(Post, req.params.id)
   if (!post) return res.status(404).render('404')
   await Post.findByIdAndDelete(post._id)
-  deleteFile(post.photo)            // delete the document AND its file
+  deleteFile(post.photo)            // [BORROW: UPLOAD-ONE delete] after deleting the row, delete its file too
   res.redirect('/posts')
 })
 
@@ -183,6 +216,9 @@ const MAX_PER_UPLOAD = 6
 const MAX_PER_ALBUM = 12
 
 // all-or-nothing check of a batch of files; returns list of error messages
+// ##### [BORROW: UPLOAD-MANY] (several files per record) ##################################
+// route: upload.array('photos', 6)  -> req.files (array).  Form: <input type="file" name="photos" multiple>
+// MySQL: store photos in a SEPARATE table (record_id, filename, originalname, size), one row per file
 function checkFiles(files) {
   const errors = []
   if (!files || files.length === 0) errors.push('Choose at least one photo.')
@@ -194,10 +230,12 @@ function checkFiles(files) {
 }
 const toPhoto = f => ({ filename: f.filename, originalname: f.originalname, size: f.size })
 
+// ---------- CREATE album: show empty form ----------
 app.get('/albums/new', (req, res) => {
   res.render('album-form', { album: {}, errors: [] })
 })
 
+// ---------- CREATE album: save + photos ----------
 app.post('/albums', handleUpload(upload.array('photos', MAX_PER_UPLOAD)), async (req, res) => {
   const files = req.files || []
   const name = (req.body.name || '').trim()
@@ -221,12 +259,14 @@ app.post('/albums', handleUpload(upload.array('photos', MAX_PER_UPLOAD)), async 
   res.redirect('/albums/' + album._id)
 })
 
+// ---------- READ ONE album (details) ----------
 app.get('/albums/:id', async (req, res) => {
   const album = await findById(Album, req.params.id)
   if (!album) return res.status(404).render('404')
   res.render('album-show', { album, errors: [], maxPerAlbum: MAX_PER_ALBUM })
 })
 
+// ---------- UPDATE album: add photos ----------
 // add more photos: $push + $each
 app.post('/albums/:id/photos', handleUpload(upload.array('photos', MAX_PER_UPLOAD)), async (req, res) => {
   const files = req.files || []
@@ -245,6 +285,8 @@ app.post('/albums/:id/photos', handleUpload(upload.array('photos', MAX_PER_UPLOA
   res.redirect('/albums/' + album._id)
 })
 
+// ##### [BORROW: DELETE-WITHOUT-RELOAD] server side (browser side: views/album-show.ejs <script>) #####
+// ---------- UPDATE album: remove one photo (AJAX) ----------
 // remove ONE photo: called with fetch(url, { method: 'DELETE' }) -> answers JSON
 app.delete('/albums/:id/photos/:filename', async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: 'No such album' })
@@ -257,6 +299,7 @@ app.delete('/albums/:id/photos/:filename', async (req, res) => {
   res.json({ deleted: true })
 })
 
+// ---------- DELETE album + all its files ----------
 app.post('/albums/:id/delete', async (req, res) => {
   const album = await findById(Album, req.params.id)
   if (!album) return res.status(404).render('404')

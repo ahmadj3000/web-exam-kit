@@ -1,0 +1,36 @@
+<%- include('partials/header') %>
+
+<h1><%= item.title %></h1>
+<p><span class="badge"><%= item.category %></span></p>
+
+<% if (item.cover) { %>
+  <img src="/uploads/<%= item.cover %>" alt="<%= item.title %>" style="max-width:300px">
+<% } %>
+
+<table>
+  <tr><th>Author</th><td><%= item.author %></td></tr>
+  <tr><th>Pages</th><td><%= item.pages %></td></tr>
+  <tr><th>Status</th><td><%= item.category %></td></tr>
+  <tr><th>Added</th><td><%= new Date(item.created_at).toLocaleString() %></td></tr>
+</table>
+
+<div class="actions">
+  <a class="button" href="/items/<%= item.id %>/edit">Edit</a>
+
+  <form method="POST" action="/items/<%= item.id %>/delete" onsubmit="return confirm('Delete this book?')">
+    <button class="danger">Delete</button>
+  </form>
+</div>
+
+<h2>Recent activity</h2>
+<% if (activity.length === 0) { %>
+  <p>No activity yet.</p>
+<% } else { %>
+  <ul>
+    <% activity.forEach(a => { %>
+      <li><%= a.action %> — <%= new Date(a.created_at).toLocaleString() %></li>
+    <% }) %>
+  </ul>
+<% } %>
+
+<%- include('partials/footer') %>
