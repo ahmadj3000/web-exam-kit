@@ -9,7 +9,7 @@ const express = require('express')
 const mysql = require('mysql2/promise')
 const app = express()
 
-const DB = { host: 'localhost', user: 'root', password: '01800801' } // CHANGE: your MySQL user/password
+const DB = { host: 'localhost', user: 'root', password: '' } // CHANGE: your MySQL user/password
 const DB_NAME = 'examdb'                                     // CHANGE
 const CATEGORIES = ['Books', 'Electronics', 'Clothing', 'Other']
 
@@ -46,7 +46,7 @@ async function logActivity(itemId, action) {
   await pool.query('INSERT INTO activity (item_id, action) VALUES (?, ?)', [itemId, action])
 }
 
-// ---------- LIST + FILTER + SEARCH (build WHERE step by step) ----------
+// ---------- READ ALL (list) + FILTER + SEARCH (build WHERE step by step) ----------
 app.get('/', async (req, res) => {
   const { category, status, q } = req.query
   const where = []
@@ -63,11 +63,12 @@ app.get('/', async (req, res) => {
   res.render('index', { items, doneCount, categories: CATEGORIES, category: category || '', status: status || '', q: q || '' })
 })
 
-// ---------- CREATE ----------
+// ---------- CREATE: show empty form ----------
 app.get('/items/new', (req, res) => {
   res.render('form', { item: {}, errors: [], categories: CATEGORIES, action: '/items', heading: 'New item' })
 })
 
+// ---------- CREATE: save new item ----------
 app.post('/items', async (req, res) => {
   const { errors, data } = validate(req.body)
   if (errors.length) {
@@ -81,7 +82,7 @@ app.post('/items', async (req, res) => {
   res.redirect('/items/' + result.insertId) // insertId = the new AUTO_INCREMENT id
 })
 
-// ---------- READ ONE (+ its 20 latest activities: one-to-many) ----------
+// ---------- READ ONE (details) (+ its 20 latest activities: one-to-many) ----------
 app.get('/items/:id', async (req, res) => {
   const item = await findItem(req.params.id)
   if (!item) return res.status(404).render('404')
@@ -91,13 +92,14 @@ app.get('/items/:id', async (req, res) => {
   res.render('show', { item, activity })
 })
 
-// ---------- UPDATE ----------
+// ---------- EDIT: show pre-filled form ----------
 app.get('/items/:id/edit', async (req, res) => {
   const item = await findItem(req.params.id)
   if (!item) return res.status(404).render('404')
   res.render('form', { item, errors: [], categories: CATEGORIES, action: `/items/${item.id}/edit`, heading: 'Edit item' })
 })
 
+// ---------- EDIT: save changes ----------
 app.post('/items/:id/edit', async (req, res) => {
   const item = await findItem(req.params.id)
   if (!item) return res.status(404).render('404')
@@ -113,6 +115,7 @@ app.post('/items/:id/edit', async (req, res) => {
   res.redirect('/items/' + item.id)
 })
 
+// ---------- UPDATE one field (toggle done) ----------
 app.post('/items/:id/toggle', async (req, res) => {
   const item = await findItem(req.params.id)
   if (!item) return res.status(404).render('404')
@@ -141,6 +144,8 @@ app.use((err, req, res, next) => {
 })
 
 // ---------- create DB + tables, seed, start ----------
+// ##### [BORROW: MYSQL] to add MySQL to another template: require('mysql2/promise'), the DB consts at the top,
+// `let pool`, and this start() (CREATE DATABASE + createPool + your CREATE TABLEs).  npm install mysql2
 async function start() {
   const conn = await mysql.createConnection(DB)
   await conn.query(`CREATE DATABASE IF NOT EXISTS ${DB_NAME}`)
